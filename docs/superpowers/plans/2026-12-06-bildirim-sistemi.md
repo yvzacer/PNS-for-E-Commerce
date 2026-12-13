@@ -4,7 +4,7 @@
 
 **Hedef:** Bir müşteri kaydından churn olasılığı, fuzzy risk ve segment, kanal ve indirim kararı ve guardrail'li bir mesaj üreten, tek notebook'luk uçtan uca sistem.
 
-**Mimari:** Tek bir Jupyter notebook, ders notebook'larıyla aynı "Part" yapısında. Model scikit-learn ile, fuzzy kısmı W08'deki fonksiyonlarla NumPy ile sıfırdan, ajan W03'teki "üret → kontrol et → düzelt" döngüsüyle kurulur. Testler notebook'un içindeki `assert` hücreleridir. Notebook baştan sona hatasız çalışıyorsa testler geçmiş demektir.
+**Mimari:** Tek bir Jupyter notebook, "Part" yapısında. Model scikit-learn ile, fuzzy kısmı NumPy ile sıfırdan, ajan "üret → kontrol et → düzelt" döngüsüyle kurulur. Testler notebook'un içindeki `assert` hücreleridir. Notebook baştan sona hatasız çalışıyorsa testler geçmiş demektir.
 
 **Teknolojiler:** Python 3.11, pandas, NumPy, scikit-learn, matplotlib. LLM için isteğe bağlı olarak `anthropic` paketi.
 
@@ -13,14 +13,14 @@
 ## Genel kısıtlar
 
 - Tek dosya: `Personalised_Notification_System.ipynb` (proje kökünde). Notebook dili İngilizce, mesajlar da İngilizce.
-- Fuzzy için hazır kütüphane kullanılmaz. `trap`, `tri`, `variable`, `fuzzify`, `centroid`, `mamdani`, `plot_variable` fonksiyonları W08'deki imzalarla ve aynı davranışla yazılır (kaynak: `../MIS443_Material/W08_Fuzzy_Logic.ipynb`).
-- Renkler W08 ile aynı: `TEAL, NAVY, GREY, RED, LIGHT = "#00A5B4", "#1F3B57", "#9AA5B1", "#B03A2E", "#7FD3DA"`.
+- Fuzzy için hazır kütüphane kullanılmaz. `trap`, `tri`, `variable`, `fuzzify`, `centroid`, `mamdani`, `plot_variable` fonksiyonları sıfırdan yazılır.
+- Renkler: `TEAL, NAVY, GREY, RED, LIGHT = "#00A5B4", "#1F3B57", "#9AA5B1", "#B03A2E", "#7FD3DA"`.
 - `RANDOM_STATE = 42` her yerde kullanılır.
 - Veri bölme: katmanlı olarak %70 eğitim, %15 doğrulama, %15 test. Bütün fit işlemleri ve yüzdelik hesapları yalnızca eğitim seti üzerinde yapılır.
 - `City` sütunu modelden çıkarılır. Hedef değişken `Churned`. Veride ID sütunu yok, satır indeksi ID olarak kullanılır.
 - API anahtarı olmadan "Run all" hatasız çalışmalıdır. Gerçek LLM yalnızca `ANTHROPIC_API_KEY` tanımlıysa kullanılır, model `claude-haiku-5-5`.
 - İzinli indirim seviyeleri: {0, 5, 10, 15, 20}. Uzunluk sınırları: push 120, SMS 160, e-posta 600 karakter.
-- Her Part ders formatında biter: önce "What to notice", sonra gerekiyorsa "Business interpretation" markdown hücresi.
+- Her Part aynı formatta biter: önce "What to notice", sonra gerekiyorsa "Business interpretation" markdown hücresi.
 
 ## Gözden geçirmede dikkat edilecekler
 
@@ -41,7 +41,7 @@ Bu maddelerin her biri aşağıdaki ilgili görevde bir `assert` olarak bulunuyo
 **Arayüzler:**
 - Üretir: `df: pd.DataFrame` (50.000×25, indeks = müşteri ID'si), `TARGET = "Churned"`, `CAT_COLS = ["Gender", "Country", "Signup_Quarter"]`, `DROP_COLS = ["City"]`, `NUM_COLS` (geri kalan 20 sayısal sütun), renk sabitleri, `RANDOM_STATE`.
 
-- [ ] **Adım 1:** Başlık hücresi yazılır (W08 formatında: üniversite satırı, kısa özet, öğrenme hedefleri, "How to use"). Ardından import ve sabit hücreleri eklenir.
+- [ ] **Adım 1:** Başlık hücresi yazılır (kısa özet, öğrenme hedefleri, "How to use"). Ardından import ve sabit hücreleri eklenir.
 - [ ] **Adım 2:** Test hücresi yazılır:
 ```python
 assert df.shape == (50000, 25)
@@ -81,7 +81,7 @@ assert test_prob.between(0, 1).all() and test_prob.index.equals(X_test.index)
 ### Görev 3: Fuzzy çekirdek fonksiyonları (Part 3 başı)
 
 **Arayüzler:**
-- Üretir: W08 ile aynı imzalar:
+- Üretir:
   - `trap(x, a, b, c, d)`, `tri(x, a, b, c)`
   - `variable(lo, hi, **terms) -> dict` (`"x"` ve `"terms"` anahtarları)
   - `fuzzify(var, value) -> dict[str, float]`
@@ -90,16 +90,16 @@ assert test_prob.between(0, 1).all() and test_prob.index.equals(X_test.index)
   - `plot_variable(var, title, value=None, ax=None)`
   - Ek olarak: `clip_inputs(inputs: dict, variables: dict) -> dict` (her değeri `var["x"]` aralığına kırpar).
 
-- [ ] **Adım 1:** Test hücresi yazılır. Bu testler W08'deki bahşiş örneğini yeniden üretir:
+- [ ] **Adım 1:** Test hücresi yazılır. Bu testler bilinen bahşiş örneğini yeniden üretir:
 ```python
 assert trap(5, 0, 0, 10, 20) == 1.0 and trap(15, 0, 0, 10, 20) == 0.5
 assert tri(5, 0, 5, 10) == 1.0 and tri(10, 0, 5, 10) == 0.0
 _tip, _, _ = mamdani({"food": 6.5, "service": 9.8}, TIP_VARS, TIP_RULES, "tip")
-assert abs(_tip - 19.9) < 0.1  # W08 çıktısı: "centroid: tip = 19.9 %"
+assert abs(_tip - 19.9) < 0.1  # beklenen: "centroid: tip = 19.9 %"
 assert clip_inputs({"food": 99}, TIP_VARS)["food"] == 10
 ```
-  (`TIP_VARS` ve `TIP_RULES` bu test için W08'den aynen kopyalanır.)
-- [ ] **Adım 2:** Fonksiyonlar W08'den uyarlanarak yazılır. `mamdani` fonksiyonu girdileri önce `clip_inputs` ile kırpar.
+  (`TIP_VARS` ve `TIP_RULES` bu test için kullanılır.)
+- [ ] **Adım 2:** Fonksiyonlar yazılır. `mamdani` fonksiyonu girdileri önce `clip_inputs` ile kırpar.
 - [ ] **Adım 3:** Notebook çalıştırılır. Beklenen: hatasız tamamlanır.
 
 ### Görev 4: Üyelik fonksiyonları, risk seviyesi ve segment (Part 3a–3b)
@@ -164,11 +164,11 @@ probs = np.linspace(0, 1, 101)
 d = [discount(priority(p, PCT.loc["Lifetime_Value", "P50"]), hi_du) for p in probs]
 assert all(a <= b for a, b in zip(d, d[1:]))                    # olasılık arttıkça indirim azalmaz
 ```
-- [ ] **Adım 2:** FIS-1 ve FIS-2 kuralları, tasarım belgesindeki 3×3 tablolardan W08'deki `TABLE → RULES` kalıbıyla oluşturulur. `discount` fonksiyonu centroid değerini `{0, 5, 10, 15, 20}` içindeki en yakın seviyeye yuvarlar.
+- [ ] **Adım 2:** FIS-1 ve FIS-2 kuralları, tasarım belgesindeki 3×3 tablolardan `TABLE → RULES` kalıbıyla oluşturulur. `discount` fonksiyonu centroid değerini `{0, 5, 10, 15, 20}` içindeki en yakın seviyeye yuvarlar.
 - [ ] **Adım 3:** Keskin karşılaştırma fonksiyonu `crisp_discount` yazılır. Eşikler: churn > 0,5 ve LTV > P50 ise 15; churn > 0,5 ise 10; diğer durumlarda 0. Grafikler:
-  - Dersteki 4.1 bölümü gibi: LTV = P50 ve indirim eğilimi = P90 sabitken churn olasılığı 0'dan 1'e değişir, keskin ve fuzzy indirim aynı grafikte çizilir.
+  - LTV = P50 ve indirim eğilimi = P90 sabitken churn olasılığı 0'dan 1'e değişir, keskin ve fuzzy indirim aynı grafikte çizilir.
   - Churn × LTV → öncelik kontur grafiği.
-  - Tek bir örnek müşteri için W08 tarzında dört panelli Mamdani adımları grafiği.
+  - Tek bir örnek müşteri için dört panelli Mamdani adımları grafiği.
 - [ ] **Adım 4:** Notebook çalıştırılır. Beklenen: hatasız tamamlanır.
 
 ### Görev 6: Kanal ve karar paketi (Part 4)
@@ -261,5 +261,5 @@ assert set(cost_table.index) == {"blanket_15", "fuzzy"}
     - `total_discount_cost` (= Σ indirim% × `Average_Order_Value`, varsayım olarak markdown'da yazılır)
     - `share_to_churners` (indirim alan müşteriler içinde gerçekten churn edenlerin oranı)
     - `churners_reached` (churn eden müşterilerin ne kadarının indirim aldığı)
-- [ ] **Adım 4:** Part 7 markdown hücresi yazılır: iş açısından yorum ve sınırlamalar (tasarım belgesindeki üç madde), ayrıca W08 tarzında "Try it yourself" bölümü (2–3 madde).
+- [ ] **Adım 4:** Part 7 markdown hücresi yazılır: iş açısından yorum ve sınırlamalar (tasarım belgesindeki üç madde), ayrıca "Try it yourself" bölümü (2–3 madde).
 - [ ] **Adım 5:** Son doğrulama: `ANTHROPIC_API_KEY` tanımlı değilken notebook çalıştırılır (Görev 1, Adım 4'teki komut). Beklenen: hatasız tamamlanır. Anahtar varsa bir kez de anahtarla çalıştırılır ve `demo` tablosunda `source == "llm"` olan satırlar görülmelidir.

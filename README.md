@@ -1,7 +1,5 @@
 # PNS for E-Commerce — Personalised Notification System
 
-Term project for **MIS443 Applied AI in Business**, İzmir Bakırçay University, Department of Management Information Systems (Fall 2026).
-
 E-commerce companies usually send the same promotion to everyone. This project builds an end-to-end pipeline that turns **one customer record into one ready-to-send retention notification**. It decides who should get a message, through which channel, with how much discount (if any), and then writes the text.
 
 ```
@@ -19,7 +17,7 @@ customer record ─► churn probability ─► risk tier + segment ─► prior
 | Channel | Simple rule (not fuzzy) | Email and app usage are each divided by the training median, and the larger ratio wins. If both are below the median, the customer gets an SMS. |
 | Message | Generative-AI agent with guardrails | The agent writes the text, then a check verifies it. If the check fails, the text is regenerated once, and after a second failure a safe template is used instead. The agent never decides the discount. |
 
-The fuzzy logic is written from scratch with NumPy, in the same style as the course's Week 8 notebook. The agent follows the "act only inside company rules" idea from Week 3.
+The fuzzy logic is written from scratch with NumPy. The agent may act only inside company rules.
 
 ## Results (test set, 7,500 customers)
 
@@ -79,4 +77,4 @@ Never write the key into the notebook. The results above come from Colab; other 
 
 ## Author
 
-Yavuz Acer — MIS443 Applied AI in Business, İzmir Bakırçay University
+Yavuz Acer

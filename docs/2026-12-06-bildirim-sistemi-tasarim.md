@@ -1,6 +1,6 @@
 # Kişiselleştirilmiş Bildirim Sistemi — Tasarım Belgesi
 
-**Ders:** MIS443 Applied AI in Business · **Öğrenci:** Yavuz Acer · **Teslim:** 15 Aralık 2026
+**Hazırlayan:** Yavuz Acer
 **Durum:** Taslak, onay bekliyor · **Tarih:** 6 Aralık 2026
 
 > İşaretler: **[karar]** = konuşmada birlikte kararlaştırıldı. **[öneri]** = benim önerim, değiştirilebilir.
@@ -13,7 +13,7 @@ E-ticaret şirketleri müşteri davranışını kaydediyor ama kampanya bildirim
 
 **churn olasılığı → risk seviyesi ve segment → kanal ve indirim kararı → gönderilmeye hazır mesaj**
 
-Projenin ders için önemi: üç farklı yapay zekâ yöntemi (denetimli öğrenme, fuzzy logic, LLM ajanı) gerçek bir iş kararında birlikte kullanılıyor. Bulanık mantık (8. hafta) ve guardrail'li ajan (3. hafta) yapıları ders notebook'larıyla aynı tarzda kuruluyor. Ara rapor (midterm) ile tutarlı.
+Projenin önemi: üç farklı yapay zekâ yöntemi (denetimli öğrenme, fuzzy logic, LLM ajanı) gerçek bir iş kararında birlikte kullanılıyor.
 
 ## 2. Hedefler, kapsam dışı olanlar, kaçınılacaklar
 
@@ -39,7 +39,7 @@ Projenin ders için önemi: üç farklı yapay zekâ yöntemi (denetimli öğren
 ## 3. Kısıtlar
 
 - Teslime 9 gün var (15 Aralık).
-- Python, Colab/Jupyter. Kütüphaneler: NumPy, pandas, scikit-learn, matplotlib. Fuzzy için hazır kütüphane kullanılmaz, derstekiyle aynı biçimde NumPy ile sıfırdan yazılır. **[karar]**
+- Python, Colab/Jupyter. Kütüphaneler: NumPy, pandas, scikit-learn, matplotlib. Fuzzy için hazır kütüphane kullanılmaz, NumPy ile sıfırdan yazılır. **[karar]**
 - Veri:
   - `ecommerce_customer_churn_dataset.csv`: 50.000 satır, 25 sütun.
   - Hedef değişken `Churned` (oranı %28,9).
@@ -51,13 +51,13 @@ Projenin ders için önemi: üç farklı yapay zekâ yöntemi (denetimli öğren
 |---|---|---|
 | **A) Tek notebook, LLM için gerçek model + MockLLM yedeği** | 9 güne sığar, değerlendirilmesi kolay, anahtarsız çalışır | Görsel bir arayüz yok |
 | B) Notebook + Streamlit demo | Sunumda etkileyici durur | 1–2 gün daha alır, ayrıca çalıştırmak gerekir |
-| C) `.py` modülleri + notebook | Yazılım açısından daha düzenli | Ders için gereksiz, adımlar notebook'ta görünmez |
+| C) `.py` modülleri + notebook | Yazılım açısından daha düzenli | Bu proje için gereksiz, adımlar notebook'ta görünmez |
 
 **Seçilen: A. [karar]** Arayüz istenmedi, notebook'ta çalışması yeterli.
 
 ## 5. Notebook yapısı
 
-Ders notebook'larıyla aynı biçim: başlık, öğrenme hedefleri, "Part" bölümleri, her bölümün sonunda "What to notice" ve "Business interpretation" notları. Rapor İngilizce olduğu için notebook da İngilizce yazılır. **[öneri]**
+Biçim: başlık, öğrenme hedefleri, "Part" bölümleri, her bölümün sonunda "What to notice" ve "Business interpretation" notları. Rapor İngilizce olduğu için notebook da İngilizce yazılır. **[öneri]**
 
 0. Kurulum: importlar, sabitler, `random_state=42`
 1. Veri ve keşifçi analiz
@@ -88,7 +88,7 @@ Ders notebook'larıyla aynı biçim: başlık, öğrenme hedefleri, "Part" böl�
 - **Çıktı:** Test setindeki her müşteri için `churn_prob`.
 
 ### Part 3 — Fuzzy logic
-Dersteki fonksiyonlarla aynı arayüz kullanılır: `trap`, `tri`, `variable`, `fuzzify`, `mamdani`, `centroid`, `plot_variable`. **[karar]**
+Kullanılan fonksiyonlar: `trap`, `tri`, `variable`, `fuzzify`, `mamdani`, `centroid`, `plot_variable`. **[karar]**
 
 **Üyelik fonksiyonu sınırları.** Veri değişkenlerinde sınırlar eğitim setinin P10, P25, P50, P75 ve P90 yüzdeliklerinden alınır:
 - *düşük* = trap(min, min, P10, P50)
@@ -136,9 +136,9 @@ Müşteriye en yüksek dereceli segment atanır. **[öneri]** Bu adımdaki eksik
 
 Centroid ile bulunan değer en yakın izinli seviyeye yuvarlanır: {0, 5, 10, 15, 20}. **[öneri]** Bu değer ajanın verebileceği **maksimum indirimdir** (guardrail).
 
-Kural tabloları **[öneri]**. Hepsi bir iş yöneticisinin okuyabileceği cümleler ve dersteki 3×3 tablo biçiminde.
+Kural tabloları **[öneri]**. Hepsi bir iş yöneticisinin okuyabileceği cümleler ve 3×3 tablo biçiminde.
 
-**3e. Keskin ve bulanık karşılaştırması.** Dersteki 4.1 bölümündeki gibi: değer orta seviyedeyken churn olasılığı 0'dan 1'e değiştirilir ve keskin eşikli indirim ile fuzzy indirim aynı grafikte çizilir. Ayrıca derstekine benzer bir kontur grafiği çizilir: churn × değer → öncelik.
+**3e. Keskin ve bulanık karşılaştırması.** Değer orta seviyedeyken churn olasılığı 0'dan 1'e değiştirilir ve keskin eşikli indirim ile fuzzy indirim aynı grafikte çizilir. Ayrıca bir kontur grafiği çizilir: churn × değer → öncelik.
 
 ### Part 4 — Kanal ve karar paketi
 **Kanal seçimi.** Üç kanal var: e-posta, push bildirimi ve SMS.
@@ -160,10 +160,10 @@ Veride doğrudan kanal yanıtı bilgisi olmadığı için `Social_Media_Engageme
 - müşteriye dair 2–3 olgu (örneğin "son alışverişten bu yana 71 gün")
 
 ### Part 5 — Mesaj ajanı
-W03'teki yapı: hedef → üret → kontrol et → gerekirse düzelt.
+Yapı: hedef → üret → kontrol et → gerekirse düzelt.
 
 - **`write_message(package)`** iki modda çalışır:
-  - **Gerçek LLM:** Ortam değişkeninde API anahtarı varsa. Varsayılan model Claude Haiku (`claude-haiku-5-5`). Fonksiyon sağlayıcıdan bağımsız yazılır, istenirse başka bir LLM'e geçmek tek fonksiyonu değiştirmekle olur. **[öneri]** (Derste 11. haftada belirli bir LLM kullanılacaksa o seçilir.)
+  - **Gerçek LLM:** Ortam değişkeninde API anahtarı varsa. Varsayılan model Claude Haiku (`claude-haiku-5-5`). Fonksiyon sağlayıcıdan bağımsız yazılır, istenirse başka bir LLM'e geçmek tek fonksiyonu değiştirmekle olur. **[öneri]**
   - **MockLLM:** Anahtar yoksa segment, mesaj türü ve kanala göre doldurulan şablonlarla çalışır. Deterministiktir, notebook her zaman çalışır.
 - **Prompt:** Sistem talimatı ve karar paketi. Kurallar: yalnızca paketteki indirimi kullan, kanal uzunluk sınırına uy, yanlış veya abartılı vaatte bulunma, müşterinin kişisel verisini mesaja yazma.
 - **Guardrail kontrolü `check_message(msg, package)`:**
@@ -202,6 +202,6 @@ W03'teki yapı: hedef → üret → kontrol et → gerekirse düzelt.
 
 ## 8. Uygulayıcıya bırakılanlar
 - Hiperparametreler: küçük bir arama yeterli, örneğin RF için `n_estimators` ve `max_depth`.
-- Grafiklerin renkleri: dersteki `TEAL`/`NAVY` paletiyle uyumlu olmalı.
+- Grafiklerin renkleri: `TEAL`/`NAVY` paletiyle uyumlu olmalı.
 - MockLLM şablonlarının tam metinleri.
 - Yasak ifadeler listesinin içeriği.
